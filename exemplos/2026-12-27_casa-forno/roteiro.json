@@ -1,0 +1,178 @@
+{
+ "titulo": "Por que a casa não esfria de noite?",
+ "capa": "LAJE",
+ "voz": "pm_alex",
+ "velocidade": 1.1,
+ "clima": "curiosidade",
+ "cenario": "campo",
+ "gancho_rotulo": "Calor recorde: 36,6 °C",
+ "cta": "manda",
+ "cta_texto": "MANDA PRA QUEM MORA EM LAJE",
+ "coringa": true,
+ "coringa_categoria": "casa e construção",
+ "cenas": [
+  {
+   "texto": "Natal recorde em São Paulo. Por que a casa não esfria à noite?",
+   "id": 1,
+   "inicio": 0.0,
+   "dur": 5.6
+  },
+  {
+   "texto": "À noite, a rua esfria antes da sua laje.",
+   "id": 2,
+   "inicio": 5.6,
+   "dur": 4.1
+  },
+  {
+   "texto": "Mas a laje passou o dia inteiro guardando o calor do sol, como uma panela de ferro fora do fogo.",
+   "id": 3,
+   "inicio": 9.7,
+   "dur": 8.2
+  },
+  {
+   "texto": "Então, quando o sol vai embora, ela devolve esse calor para dentro, devagar, até de madrugada.",
+   "id": 4,
+   "inicio": 17.9,
+   "dur": 6.7
+  },
+  {
+   "texto": "Mas a cor do telhado muda o jogo. Um telhado escuro esquenta muito mais.",
+   "id": 5,
+   "inicio": 24.6,
+   "dur": 6.0
+  },
+  {
+   "texto": "Já o telhado claro devolve boa parte do sol para o céu antes de virar calor.",
+   "id": 6,
+   "inicio": 30.6,
+   "dur": 6.7
+  },
+  {
+   "texto": "Sua casa esfria de madrugada?",
+   "id": 7,
+   "inicio": 37.3,
+   "dur": 2.7
+  }
+ ],
+ "legenda_post": "Calor recorde: São Paulo teve 36,6 °C no Natal, o mais quente desde o início das medições do Inmet no Mirante de Santana, em 1943. E muita gente sentiu a casa quente até de madrugada, mesmo com a rua já mais fresca. Por que a casa demora tanto para esfriar? Sua casa esfria de madrugada? #calor #ondadecalor #saopaulo #construcao",
+ "post": {
+  "titulo_youtube": "Calor recorde: por que a casa não esfria de noite?",
+  "comentario": "Sua casa esfria de madrugada?",
+  "serie": "Como funciona"
+ },
+ "fontes": [
+  "https://exame.com/brasil/sao-paulo-registra-natal-mais-quente-em-83-anos/",
+  "https://www.yourhome.gov.au/passive-design/thermal-mass",
+  "https://www.energy.gov/energysaver/cool-roofs"
+ ],
+ "total": 40.0,
+ "efeitos": [
+  {
+   "t": 5.3,
+   "tipo": "whoosh"
+  },
+  {
+   "t": 6.4,
+   "tipo": "ding"
+  },
+  {
+   "t": 9.6,
+   "tipo": "whoosh"
+  },
+  {
+   "t": 10.5,
+   "tipo": "pop"
+  },
+  {
+   "t": 13.3,
+   "tipo": "thud"
+  },
+  {
+   "t": 18.9,
+   "tipo": "pop"
+  },
+  {
+   "t": 19.5,
+   "tipo": "sobe"
+  },
+  {
+   "t": 23.9,
+   "tipo": "whoosh"
+  },
+  {
+   "t": 26.0,
+   "tipo": "sobe"
+  },
+  {
+   "t": 30.9,
+   "tipo": "pop"
+  },
+  {
+   "t": 32.1,
+   "tipo": "whoosh"
+  },
+  {
+   "t": 32.1,
+   "tipo": "ding"
+  },
+  {
+   "t": 36.6,
+   "tipo": "whoosh"
+  }
+ ],
+ "rotulos": [
+  {
+   "t": 0.0,
+   "fim": 2.6,
+   "texto": "CALOR RECORDE: 36,6 °C"
+  },
+  {
+   "t": 2.7,
+   "fim": 5.6,
+   "texto": "NÃO ESFRIA"
+  },
+  {
+   "t": 5.9,
+   "fim": 9.7,
+   "texto": "A LAJE NÃO ESFRIA"
+  },
+  {
+   "t": 10.0,
+   "fim": 13.1,
+   "texto": "GUARDA O CALOR"
+  },
+  {
+   "t": 13.2,
+   "fim": 17.9,
+   "texto": "PANELA DE FERRO"
+  },
+  {
+   "t": 18.2,
+   "fim": 24.6,
+   "texto": "ATÉ DE MADRUGADA"
+  },
+  {
+   "t": 24.9,
+   "fim": 27.4,
+   "texto": "COR DO TELHADO"
+  },
+  {
+   "t": 27.5,
+   "fim": 30.6,
+   "texto": "ESCURO ESQUENTA"
+  },
+  {
+   "t": 30.9,
+   "fim": 37.3,
+   "texto": "CLARO DEVOLVE O SOL"
+  },
+  {
+   "t": 37.7,
+   "fim": 40.0,
+   "texto": "MANDA PRA QUEM MORA EM LAJE"
+  }
+ ],
+ "chips": [],
+ "terminal": [],
+ "contador": {}
+}

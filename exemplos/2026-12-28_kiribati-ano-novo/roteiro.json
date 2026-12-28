@@ -1,0 +1,156 @@
+{
+ "titulo": "Por que Kiribati vê o Ano-Novo primeiro?",
+ "capa": "LINHA",
+ "voz": "pm_alex",
+ "velocidade": 1.1,
+ "clima": "curiosidade",
+ "cenario": "espaco",
+ "gancho_rotulo": "Ano-Novo em Kiribati",
+ "cta": "manda",
+ "cta_texto": "MANDA PRA QUEM AMA GEOGRAFIA",
+ "cenas": [
+  {
+   "texto": "Kiribati vê o Ano-Novo primeiro. Ilhas dos EUA, 26 horas depois. Por quê?",
+   "id": 1,
+   "inicio": 0.0,
+   "dur": 6.0
+  },
+  {
+   "texto": "No meio do Pacífico, uma linha pula um dia inteiro.",
+   "id": 2,
+   "inicio": 6.0,
+   "dur": 4.5
+  },
+  {
+   "texto": "Mas por que ali? O dia precisa trocar em algum lugar, e o oceano tem pouca gente.",
+   "id": 3,
+   "inicio": 10.5,
+   "dur": 7.1
+  },
+  {
+   "texto": "Então quem cruza essa linha para o oeste pula para o dia seguinte.",
+   "id": 4,
+   "inicio": 17.6,
+   "dur": 5.6
+  },
+  {
+   "texto": "Mas Kiribati tinha ilhas dos dois lados, com dias diferentes no mesmo país. Então, em 1995, empurrou a linha.",
+   "id": 5,
+   "inicio": 23.2,
+   "dur": 7.8
+  },
+  {
+   "texto": "Assim, as ilhas do leste viraram o primeiro lugar habitado a ver o Ano-Novo.",
+   "id": 6,
+   "inicio": 31.0,
+   "dur": 6.0
+  },
+  {
+   "texto": "A que horas você virou o ano?",
+   "id": 7,
+   "inicio": 37.0,
+   "dur": 3.4
+  }
+ ],
+ "legenda_post": "Ano-Novo em Kiribati: as ilhas do leste do país são o primeiro lugar habitado a entrar no ano novo. Ilhas desabitadas dos EUA no mesmo oceano são as últimas do planeta, cerca de 26 horas depois. Tudo por causa de uma linha no meio do Pacífico. A que horas você virou o ano? #anonovo #kiribati #geografia #curiosidades",
+ "post": {
+  "titulo_youtube": "Ano-Novo: por que Kiribati vê a virada primeiro?",
+  "comentario": "A que horas você virou o ano?",
+  "serie": "Como funciona"
+ },
+ "fontes": [
+  "https://en.wikipedia.org/wiki/International_Date_Line",
+  "https://webspace.science.uu.nl/~gent0113/idl/idl_recent.htm",
+  "https://timeanddate.com/time/zone/kiribati"
+ ],
+ "total": 40.4,
+ "efeitos": [
+  {
+   "t": 6.3,
+   "tipo": "ding"
+  },
+  {
+   "t": 11.7,
+   "tipo": "ding"
+  },
+  {
+   "t": 17.8,
+   "tipo": "whoosh"
+  },
+  {
+   "t": 20.0,
+   "tipo": "ding"
+  },
+  {
+   "t": 23.5,
+   "tipo": "alerta"
+  },
+  {
+   "t": 26.0,
+   "tipo": "whoosh"
+  },
+  {
+   "t": 31.4,
+   "tipo": "ding"
+  },
+  {
+   "t": 31.8,
+   "tipo": "ding"
+  }
+ ],
+ "rotulos": [
+  {
+   "t": 0.0,
+   "fim": 2.6,
+   "texto": "ANO-NOVO EM KIRIBATI"
+  },
+  {
+   "t": 2.7,
+   "fim": 6.0,
+   "texto": "26 HORAS DEPOIS"
+  },
+  {
+   "t": 6.3,
+   "fim": 10.5,
+   "texto": "PULA UM DIA"
+  },
+  {
+   "t": 10.8,
+   "fim": 13.3,
+   "texto": "EM ALGUM LUGAR"
+  },
+  {
+   "t": 13.4,
+   "fim": 17.6,
+   "texto": "OCEANO VAZIO"
+  },
+  {
+   "t": 17.9,
+   "fim": 23.2,
+   "texto": "PARA O OESTE: +1 DIA"
+  },
+  {
+   "t": 23.5,
+   "fim": 25.9,
+   "texto": "DOIS DIAS NO PAÍS"
+  },
+  {
+   "t": 26.0,
+   "fim": 31.0,
+   "texto": "EMPURROU A LINHA"
+  },
+  {
+   "t": 31.3,
+   "fim": 37.0,
+   "texto": "PRIMEIRO HABITADO"
+  },
+  {
+   "t": 37.4,
+   "fim": 40.4,
+   "texto": "MANDA PRA QUEM AMA GEOGRAFIA"
+  }
+ ],
+ "chips": [],
+ "terminal": [],
+ "contador": {}
+}

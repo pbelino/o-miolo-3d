@@ -1,0 +1,217 @@
+# Posta um vídeo do O Miolo nas 4 redes, sem o PC.
+#
+# Regra: o vídeo feito num dia vai ao ar no DIA SEGUINTE, 1 por dia, pela manhã (agenda às 06:37 de Brasília; o GitHub costuma atrasar algumas horas).
+# A sessão do Claude (modo "auto" do config.json) sobe o final.mp4 num branch "fila/<pasta>".
+#   - Agenda (todo dia às 06:37, com atraso do GitHub): posta o vídeo mais antigo da fila feito ANTES de hoje,
+#     se ainda nada foi postado hoje (pc/postados.json, gravado pelo PC ou por aqui).
+#   - Push do branch: se o vídeo é de um dia anterior e nada saiu hoje, posta na hora (atrasado);
+#     se é de hoje, só espera a agenda de amanhã.
+#   - Botão (app/site do GitHub: Actions -> posta -> Run workflow): posta NA HORA a pasta informada,
+#     sem as regras acima (dá para escolher só algumas redes). Pasta vazia = só confere os logins.
+#   - Teste de logins: um branch "fila/login..." também só confere os logins.
+#
+# Depois de postar: grava pc/postados.json na main, guarda o vídeo num Release com o nome da pasta
+# (para o compilado e para repostar), escreve um resumo com os links e a legenda do TikTok e apaga o
+# branch da fila. Se faltar alguma rede, o branch fica e o workflow termina com erro: rode pelo botão,
+# com a pasta e só as redes que faltaram.
+name: posta
+
+on:
+  schedule:
+    - cron: '37 9 * * *'       # 09:37 UTC = 06:37 em Brasília. O GitHub atrasa a agenda (25 e 26/12: 5 a 6 h), então o post sai pela manhã
+  push:
+    branches: ['fila/**']
+  workflow_dispatch:
+    inputs:
+      pasta:
+        description: 'Pasta do vídeo (ex.: 2026-12-25_slug). Vazio = só conferir os logins'
+        required: false
+        default: ''
+      redes:
+        description: 'Redes separadas por vírgula (vazio = youtube,instagram,facebook,tiktok)'
+        required: false
+        default: ''
+
+concurrency:
+  group: posta
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  posta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      METRICAS_AUTO: '1'          # nunca abre navegador para login: token vencido vira erro no log
+      PYTHONUTF8: '1'
+      TZ: America/Sao_Paulo
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Qual vídeo e quais redes
+        id: qual
+        env:
+          EVENTO: ${{ github.event_name }}
+          PASTA_BOTAO: ${{ inputs.pasta }}
+          REDES_BOTAO: ${{ inputs.redes }}
+        run: |
+          HOJE=$(date +%F)
+          REDES="${REDES_BOTAO:-youtube,instagram,facebook,tiktok}"
+          REDES="${REDES// /}"
+          # Já saiu algum vídeo hoje? Lê a main (no push, o checkout é o branch da fila, que pode estar defasado).
+          git fetch -q --depth=1 origin main
+          git show FETCH_HEAD:pc/postados.json > /tmp/postados_main.json 2>/dev/null || echo '{}' > /tmp/postados_main.json
+          JA_HOJE=$(python3 pc/ci.py postou_hoje /tmp/postados_main.json "$HOJE")
+          if [ "$EVENTO" = "schedule" ]; then
+            # o mais antigo da fila feito antes de hoje (o nome da pasta começa com a data AAAA-MM-DD)
+            PASTA=$(git ls-remote --heads origin 'refs/heads/fila/*' | sed 's#.*refs/heads/fila/##' \
+                    | grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}_' | sort | awk -v h="$HOJE" 'substr($0,1,10) < h' | head -1)
+          elif [ "$EVENTO" = "push" ]; then
+            PASTA="${GITHUB_REF_NAME#fila/}"
+          else
+            PASTA="$PASTA_BOTAO"
+          fi
+          case "$PASTA" in
+            login*) MODO=login ;;
+            "") if [ "$EVENTO" = "workflow_dispatch" ]; then MODO=login; else MODO=esperar; echo "Nada na fila para hoje."; fi ;;
+            *) MODO=postar ;;
+          esac
+          # agenda e push seguem a regra "dia seguinte, 1 por dia"; o botão posta na hora
+          if [ "$MODO" = "postar" ] && [ "$EVENTO" != "workflow_dispatch" ]; then
+            if [ "${PASTA:0:10}" = "$HOJE" ]; then MODO=esperar; echo "Vídeo de hoje: vai ao ar amanhã de manhã."; fi
+            if [ "$MODO" = "postar" ] && [ "$JA_HOJE" = "sim" ]; then MODO=esperar; echo "Já saiu um vídeo hoje: este vai amanhã."; fi
+          fi
+          echo "pasta=$PASTA" >> "$GITHUB_OUTPUT"
+          echo "redes=$REDES" >> "$GITHUB_OUTPUT"
+          echo "modo=$MODO" >> "$GITHUB_OUTPUT"
+          echo "Modo: $MODO | pasta: ${PASTA:-(nenhuma)} | redes: $REDES"
+
+      - name: Buscar o final.mp4 (agenda ou botão)
+        if: steps.qual.outputs.modo == 'postar' && github.event_name != 'push'
+        env:
+          PASTA: ${{ steps.qual.outputs.pasta }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "videos/$PASTA"
+          if git fetch --depth=1 origin "refs/heads/fila/$PASTA"; then
+            git checkout FETCH_HEAD -- "videos/$PASTA/final.mp4"
+          else
+            gh release download "$PASTA" -p final.mp4 -D "videos/$PASTA"
+          fi
+
+      - name: Conferir o vídeo
+        if: steps.qual.outputs.modo == 'postar'
+        env:
+          PASTA: ${{ steps.qual.outputs.pasta }}
+        run: |
+          test -f "videos/$PASTA/roteiro.json" || { echo "Não achei videos/$PASTA/roteiro.json na main."; exit 1; }
+          test -f "videos/$PASTA/final.mp4" || { echo "Não achei o final.mp4 de $PASTA."; exit 1; }
+          cp /tmp/postados_main.json pc/postados.json   # a versão mais nova, para não postar de novo onde já saiu
+          ls -la "videos/$PASTA/final.mp4"
+
+      - uses: actions/setup-python@v5
+        if: steps.qual.outputs.modo != 'esperar'
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: .github/workflows/posta.yml
+
+      - name: Instalar bibliotecas
+        if: steps.qual.outputs.modo != 'esperar'
+        run: pip install requests google-api-python-client google-auth-oauthlib
+
+      - name: Segredos -> arquivos
+        if: steps.qual.outputs.modo != 'esperar'
+        env:
+          SEGREDOS_JSON: ${{ secrets.SEGREDOS_JSON }}
+          TOKEN_YOUTUBE_POSTA: ${{ secrets.TOKEN_YOUTUBE_POSTA }}
+          TOKEN_TIKTOK: ${{ secrets.TOKEN_TIKTOK }}
+        run: python pc/ci.py escrever
+
+      - name: Conferir logins
+        if: steps.qual.outputs.modo == 'login'
+        run: python pc/posta.py --login
+
+      - name: Postar
+        if: steps.qual.outputs.modo == 'postar'
+        env:
+          PASTA: ${{ steps.qual.outputs.pasta }}
+          REDES: ${{ steps.qual.outputs.redes }}
+        run: python pc/posta.py "videos/$PASTA" --redes "$REDES"
+
+      - name: Guardar o vídeo num Release
+        if: always() && steps.qual.outputs.modo == 'postar'
+        continue-on-error: true
+        env:
+          PASTA: ${{ steps.qual.outputs.pasta }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -f "videos/$PASTA/final.mp4" || exit 0
+          if gh release view "$PASTA" >/dev/null 2>&1; then
+            gh release upload "$PASTA" "videos/$PASTA/final.mp4" --clobber
+          else
+            gh release create "$PASTA" "videos/$PASTA/final.mp4" --target main --title "$PASTA" --notes "final.mp4 do vídeo $PASTA."
+          fi
+
+      - name: Gravar pc/postados.json na main
+        if: always() && steps.qual.outputs.modo == 'postar'
+        env:
+          PASTA: ${{ steps.qual.outputs.pasta }}
+        run: |
+          test -f pc/postados.json || exit 0
+          cp pc/postados.json /tmp/postados.json
+          cp "videos/$PASTA/legenda_post.txt" /tmp/legenda.txt 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch --depth=20 origin main
+          git checkout -f -B main FETCH_HEAD
+          cp /tmp/postados.json pc/postados.json
+          git add pc/postados.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Postados: $PASTA (Actions)"
+          for i in 1 2 3; do
+            git push origin main && exit 0
+            git fetch --depth=20 origin main && git rebase FETCH_HEAD || { git rebase --abort; exit 1; }
+          done
+          exit 1
+
+      - name: Resumo (links e legenda do TikTok)
+        if: always() && steps.qual.outputs.modo == 'postar'
+        env:
+          PASTA: ${{ steps.qual.outputs.pasta }}
+        run: |
+          {
+            echo "## $PASTA"
+            python pc/ci.py links "$PASTA" || true
+            echo ""
+            echo "**TikTok:** abra a notificação no app e cole a legenda:"
+            echo '```'
+            cat /tmp/legenda.txt 2>/dev/null || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Conferir se todas as redes saíram
+        if: steps.qual.outputs.modo == 'postar'
+        env:
+          PASTA: ${{ steps.qual.outputs.pasta }}
+          REDES: ${{ steps.qual.outputs.redes }}
+        run: python pc/ci.py conferir "$PASTA" "$REDES"
+
+      - name: Apagar o branch da fila
+        if: (success() && steps.qual.outputs.modo == 'postar') || (github.event_name == 'push' && steps.qual.outputs.modo == 'login')
+        env:
+          PASTA: ${{ steps.qual.outputs.pasta }}
+          MODO: ${{ steps.qual.outputs.modo }}
+        run: |
+          if [ "$MODO" = "login" ]; then git push origin --delete "$GITHUB_REF_NAME"; exit 0; fi
+          if git ls-remote --exit-code --heads origin "fila/$PASTA" >/dev/null; then git push origin --delete "fila/$PASTA"; fi
+
+      - name: Tokens renovados -> Secrets
+        if: always() && steps.qual.outputs.modo != 'esperar'
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: python pc/ci.py guardar

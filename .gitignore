@@ -1,0 +1,9 @@
+pc/segredos.json
+pc/token_*.json
+pc/client_secret*.json
+pc/postados.json
+__pycache__/
+*.mp4
+*.wav
+out/
+prev/
